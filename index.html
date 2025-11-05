@@ -95,7 +95,7 @@
     <div id="inputPanel">
       <textarea
         id="userInput"
-        placeholder="Share your feelings about DUMBO..."
+        placeholder="What do you hope DUMBO feels like in the future?"
       ></textarea>
       <br />
       <button id="submitBtn">Submit</button>
@@ -132,33 +132,9 @@
 
       const colors = ['#0ff', '#f0f', '#ff0', '#0f0', '#f00', '#00f'];
 
-      const imageUrls = [
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/400px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/400px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/400px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg/400px-Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_%28454045%29.jpg/400px-Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_%28454045%29.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Claude_Monet%2C_Impression%2C_soleil_levant.jpg/400px-Claude_Monet%2C_Impression%2C_soleil_levant.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg/400px-Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/400px-Tsunami_by_hokusai_19th_century.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/The_Scream.jpg/400px-The_Scream.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/President_Barack_Obama.jpg/400px-President_Barack_Obama.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/400px-NGC_4414_%28NASA-med%29.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Solar_system.jpg/400px-Solar_system.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/400px-Google_2015_logo.svg.png',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/400px-Patates.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/New_york_times_square-terabass.jpg/400px-New_york_times_square-terabass.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Earth_Eastern_Hemisphere.jpg/400px-Earth_Eastern_Hemisphere.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg/400px-Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg.png',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg/400px-Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tesla_Model_S_01_2013.jpg/400px-Tesla_Model_S_01_2013.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Atomic_cloud_over_Hiroshima.jpg/400px-Atomic_cloud_over_Hiroshima.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Clouds_over_the_Atlantic_Ocean.jpg/400px-Clouds_over_the_Atlantic_Ocean.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Gfp-wisconsin-madison-the-nature-boardwalk.jpg/400px-Gfp-wisconsin-madison-the-nature-boardwalk.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Sunflower_sky_backdrop.jpg/400px-Sunflower_sky_backdrop.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Sydney_Opera_House_and_Harbour_Bridge_Dusk_%282%29_2019-06-21.jpg/400px-Sydney_Opera_House_and_Harbour_Bridge_Dusk_%282%29_2019-06-21.jpg',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/GoldenGateBridge-001.jpg/400px-GoldenGateBridge-001.jpg',
-      ];
+      const imageUrls = new Array(12)
+        .fill(0)
+        .map((_, i) => `/public/${i + 1}.png`);
 
       const dumboFeelings = [
         'Perfect view of Manhattan Bridge',
@@ -328,39 +304,34 @@
       function gotResults(err, result) {
         if (err) {
           console.error(err);
+          segment();
           return;
         }
 
-        segmentation = result;
+        if (!result || !result.segmentation || !result.segmentation.data) {
+          console.error('No segmentation data');
+          segment();
+          return;
+        }
+
+        segmentation = result.segmentation.data;
+        const segWidth = result.segmentation.width;
+        const segHeight = result.segmentation.height;
+
+        // ... later:
+        if (segmentation && segmentation.length > 0) {
+          for (let i = 0; i < segmentation.length; i++) {
+            const isPerson = segmentation[i] === 1;
+          }
+        }
 
         // Draw mask
         maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
 
-        const imageData = maskCtx.createImageData(
-          maskCanvas.width,
-          maskCanvas.height,
-        );
-        const pixels = imageData.data;
+        // Draw video first
+        maskCtx.drawImage(video, 0, 0, maskCanvas.width, maskCanvas.height);
 
-        for (let i = 0; i < segmentation.data.length; i++) {
-          const isPerson = segmentation.data[i];
-          const index = i * 4;
-
-          if (isPerson) {
-            const videoIndex = i * 4;
-            maskCtx.drawImage(video, 0, 0);
-          } else {
-            pixels[index] = 0;
-            pixels[index + 1] = 0;
-            pixels[index + 2] = 0;
-            pixels[index + 3] = 0;
-          }
-        }
-
-        // Draw video first, then mask it
-        maskCtx.drawImage(video, 0, 0);
-
-        // Apply person mask
+        // Get image data and apply person mask
         const imgData = maskCtx.getImageData(
           0,
           0,
@@ -369,39 +340,41 @@
         );
         const data = imgData.data;
 
-        for (let i = 0; i < segmentation.data.length; i++) {
-          const isPerson = segmentation.data[i];
-          if (!isPerson) {
-            const index = i * 4;
-            data[index + 3] = 0; // Make transparent
+        if (segmentation && segmentation.length > 0) {
+          for (let i = 0; i < segmentation.length; i++) {
+            const isPerson = segmentation[i] === 1;
+            if (!isPerson) {
+              const index = i * 4;
+              data[index + 3] = 0; // Make transparent
+            }
           }
         }
 
         maskCtx.putImageData(imgData, 0, 0);
 
         // Update texture
-        if (bodyPlane) {
+        if (bodyPlane && bodyPlane.material.map) {
           bodyPlane.material.map.needsUpdate = true;
         }
 
         // Detect walking
-        detectWalking();
+        detectWalking(segWidth, segHeight);
 
         segment();
       }
 
-      function detectWalking() {
-        if (!segmentation || !segmentation.data) return;
+      function detectWalking(segWidth, segHeight) {
+        if (!segmentation || !segmentation.length) return;
 
         // Calculate center of mass movement
         let totalX = 0,
           totalY = 0,
           count = 0;
 
-        for (let i = 0; i < segmentation.data.length; i++) {
-          if (segmentation.data[i]) {
-            const x = i % maskCanvas.width;
-            const y = Math.floor(i / maskCanvas.width);
+        for (let i = 0; i < segmentation.length; i++) {
+          if (segmentation[i] === 1) {
+            const x = i % segWidth;
+            const y = Math.floor(i / segWidth);
             totalX += x;
             totalY += y;
             count++;
